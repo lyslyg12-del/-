@@ -14,7 +14,7 @@ import folium
 import streamlit as st
 import streamlit.components.v1 as components
 
-st.set_page_config(page_title="오늘 어디 가지? : SSU SPOT", page_icon="📍", layout="wide")
+st.set_page_config(page_title="오늘 어디 가지? : SSU SPOT", page_icon="🐴", layout="wide")
 
 # ───────────── 데이터 (기존 코드 그대로) ─────────────
 columns = ["조용함", "사람없음", "개방감", "자연", "휴식성", "교류성", "공부",
