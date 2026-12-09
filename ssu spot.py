@@ -305,6 +305,7 @@ BASE = os.path.dirname(os.path.abspath(__file__))
 
 # ★ 슝슝이 크기 설정: 캐릭터 쪽 숫자가 클수록 커져요
 MASCOT_COLS = [2, 1]   # 일반 화면 [말풍선, 캐릭터]
+MASCOT_W = 170       # 슝슝이 크기(px) - 숫자를 키우면 커져요
 HOME_COLS = [3, 3]     # 시작 화면 [캐릭터, 말풍선]
 
 
@@ -330,17 +331,21 @@ def img_uri(path):
 
 
 def mascot(msg, home=False):
-    """말풍선 + 슝슝이 (시안처럼 가로 배치). 화면별 mascot_<화면>.png → mascot.png → 이모지 순"""
+    """말풍선 + 슝슝이. 시작 화면은 기존 배치, 나머지는 아래 흰 카드 위에 걸터앉은 모습"""
     p = find_img("mascot_" + ss.page) or find_img("mascot")
-    left, right = st.columns(HOME_COLS if home else MASCOT_COLS)
-    bubble = f'<div class="bubble {"tl" if home else "tr"}" style="margin-top:{40 if home else 50}px">{msg}</div>'
-    char_col, bubble_col = (left, right) if home else (right, left)
-    with char_col:
-        if p:
-            st.image(p, use_container_width=True)
-        else:
-            st.markdown('<div class="mascot">🐴</div>', unsafe_allow_html=True)
-    bubble_col.markdown(bubble, unsafe_allow_html=True)
+    if home:
+        left, right = st.columns(HOME_COLS)
+        with left:
+            if p:
+                st.image(p, use_container_width=True)
+            else:
+                st.markdown('<div class="mascot">🐴</div>', unsafe_allow_html=True)
+        right.markdown(f'<div class="bubble tl" style="margin-top:40px">{msg}</div>', unsafe_allow_html=True)
+        return
+    img = f'<img src="{img_uri(p)}" style="width:{MASCOT_W}px;display:block;margin-bottom:-40px">' if p else "🐴"
+    st.markdown(f'<div style="display:flex;align-items:flex-end;justify-content:space-between;gap:10px;position:relative;z-index:0">'
+                f'<div class="bubble tr" style="flex:1;margin-bottom:34px">{msg}</div>{img}</div>',
+                unsafe_allow_html=True)
 
 
 def bars(data, maxv, unit):
@@ -422,8 +427,10 @@ def pick_grid(no, label, options, key, multi=False, cols=2, maxn=None, note=""):
                     st.rerun()
 
 
-def nav(back):
-    c1, _, c3 = st.columns([1, 4, 1])
+def nav(back, title=""):
+    c1, mid, c3 = st.columns([1, 4, 1])
+    if title:
+        mid.markdown(f'<div style="text-align:center;font-weight:800;font-size:1.25rem;color:#1d3f55;padding-top:.5rem">{title}</div>', unsafe_allow_html=True)
     if c1.button("‹", key="back_" + ss.page):
         go(back)
     if c3.button("🏠", key="home_" + ss.page):
@@ -584,11 +591,13 @@ if ss.page != "home":  # 디자인 업그레이드 (시작 화면은 그대로)
 .stButton>button,[data-testid="stButton"]>button{background:linear-gradient(180deg,#fff,#eaf8f6)!important;border:1px solid #cdeae6!important;box-shadow:0 3px 8px #1b9a9714;color:#1d4a63!important;min-height:3.1rem}
 .stButton>button[kind="primary"],.stButton button[data-testid="stBaseButton-primary"],[data-testid="stBaseButton-primary"]{background:linear-gradient(180deg,#27a79f,#157f7c)!important;color:#fff!important;border:none!important;box-shadow:0 6px 16px #157f7c55}
 .stTextArea textarea,.stTextInput input{border-radius:20px!important;border:1px solid #cdeae6!important;background:#f3fbf9!important}
-[data-testid="stVerticalBlockBorderWrapper"]{border:1px solid #e3f4f1!important;border-radius:26px}
+[data-testid="stVerticalBlockBorderWrapper"]{border:1px solid #e3f4f1!important;border-radius:26px;position:relative;z-index:1;background:#fff!important}
 .qhead{color:#1d3f55;font-size:1.05rem}
 h3,h2{color:#1d3f55;font-weight:800}
 [data-testid="stExpander"]{border-radius:20px;background:#fffffff0;border:1px solid #e3f4f1}
 [data-testid="stImage"] img{border-radius:20px}
+[data-testid="stVerticalBlockBorderWrapper"] [data-testid="stVerticalBlockBorderWrapper"]{box-shadow:none!important;background:transparent!important;border:none!important;padding:.2rem 0!important}
+.card{box-shadow:none;background:#f3fbf9;border:none}
 </style>""", unsafe_allow_html=True)
 
 # ───────────── 화면들 ─────────────
@@ -623,133 +632,142 @@ if page == "home":
 elif page == "mood":
     nav("home")
     mascot("오늘 무슨 일 있었어?<br>편하게 이야기해 줘!")
-    st.markdown("**지금의 기분을 선택하거나, 직접 입력해 주세요!** (최대 2개)")
-    ss.setdefault("pick", [])
-    cols = st.columns(4)
-    for i, e in enumerate(emotions):
-        on = e in ss.pick
-        if cols[i % 4].button(f"{e} {emoji[e]}", key="em" + e, type="primary" if on else "secondary"):
-            if on:
-                ss.pick.remove(e)
-            elif len(ss.pick) < 2:
-                ss.pick.append(e)
-            st.rerun()
-    text = st.text_area("직접 입력", placeholder="지금 기분을 자유롭게 적어보세요!", height=80,
-                        label_visibility="collapsed")
-    if st.button("다음 ›", type="primary"):
-        if any(w in text for w in danger_words):
-            st.error("많이 힘든 상황이신 것 같아요. 혼자 견디지 말고 가까운 사람에게 지금 마음을 이야기해 보세요.\n\n"
-                     "자살예방 상담전화: 109 (24시간)")
-        else:
-            result = list(ss.pick)
-            for e in analyze_mood(text):
-                if e not in result:
-                    result.append(e)
-            if not result:
-                st.warning("기분을 파악하지 못했어요. 기분을 고르거나 조금 더 적어 주세요.")
+    with st.container(border=True):
+        with st.container(border=True):
+            st.markdown("**지금의 기분을 선택하거나, 직접 입력해 주세요!** (최대 2개)")
+            ss.setdefault("pick", [])
+            cols = st.columns(4)
+            for i, e in enumerate(emotions):
+                on = e in ss.pick
+                if cols[i % 4].button(f"{e} {emoji[e]}", key="em" + e, type="primary" if on else "secondary"):
+                    if on:
+                        ss.pick.remove(e)
+                    elif len(ss.pick) < 2:
+                        ss.pick.append(e)
+                    st.rerun()
+            text = st.text_area("직접 입력", placeholder="지금 기분을 자유롭게 적어보세요!", height=80,
+                                label_visibility="collapsed")
+        if st.button("다음 ›", type="primary"):
+            if any(w in text for w in danger_words):
+                st.error("많이 힘든 상황이신 것 같아요. 혼자 견디지 말고 가까운 사람에게 지금 마음을 이야기해 보세요.\n\n"
+                         "자살예방 상담전화: 109 (24시간)")
             else:
-                ss.emotions = result[:2]
-                go("choice")
+                result = list(ss.pick)
+                for e in analyze_mood(text):
+                    if e not in result:
+                        result.append(e)
+                if not result:
+                    st.warning("기분을 파악하지 못했어요. 기분을 고르거나 조금 더 적어 주세요.")
+                else:
+                    ss.emotions = result[:2]
+                    go("choice")
 
 elif page == "choice":
     nav("mood")
     mascot("거의 다 왔어! 조금만 더 알려줘!")
-    ss.setdefault("activity", "공부"); ss.setdefault("companion", "혼자")
-    ss.setdefault("mood_sel", ["조용한"]); ss.setdefault("placement", "상관없음")
-    ss.setdefault("slot", "점심"); ss.setdefault("season", "평소")
-    pick_grid("1", "무엇을 하고 싶나요?", list(activities), "activity", cols=2)
-    pick_grid("2", "누구와 함께인가요?", list(companions), "companion", cols=3)
-    pick_grid("3", "어떤 분위기가 좋나요?", list(moods), "mood_sel", multi=True, cols=2,
-              maxn=2, note="(최대 2개)")
-    pick_grid("4", "실내·야외", placements, "placement", cols=3)
-    pick_grid("5", "언제 가나요?", slots, "slot", cols=3)
-    pick_grid("6", "시기", seasons, "season", cols=2)
-    if st.button("분석하기 ›", type="primary"):
-        if not ss.mood_sel:
-            st.warning("분위기를 1개 이상 골라 주세요.")
-        else:
-            ss.result, ss.weights = recommend(ss.emotions, ss.activity, ss.companion,
-                                              ss.mood_sel, ss.placement, ss.slot, ss.season)
-            go("analysis")
+    with st.container(border=True):
+        ss.setdefault("activity", "공부"); ss.setdefault("companion", "혼자")
+        ss.setdefault("mood_sel", ["조용한"]); ss.setdefault("placement", "상관없음")
+        ss.setdefault("slot", "점심"); ss.setdefault("season", "평소")
+        pick_grid("1", "무엇을 하고 싶나요?", list(activities), "activity", cols=2)
+        pick_grid("2", "누구와 함께인가요?", list(companions), "companion", cols=3)
+        pick_grid("3", "어떤 분위기가 좋나요?", list(moods), "mood_sel", multi=True, cols=2,
+                  maxn=2, note="(최대 2개)")
+        pick_grid("4", "실내·야외", placements, "placement", cols=3)
+        pick_grid("5", "언제 가나요?", slots, "slot", cols=3)
+        pick_grid("6", "시기", seasons, "season", cols=2)
+        if st.button("분석하기 ›", type="primary"):
+            if not ss.mood_sel:
+                st.warning("분위기를 1개 이상 골라 주세요.")
+            else:
+                ss.result, ss.weights = recommend(ss.emotions, ss.activity, ss.companion,
+                                                  ss.mood_sel, ss.placement, ss.slot, ss.season)
+                go("analysis")
 
 elif page == "analysis":
     nav("choice")
     mascot("음! 네가 말한 걸 바탕으로 이렇게 분석했어!")
-    chip = lambda xs: "".join(f'<span class="chip">{x}</span>' for x in xs)
-    needs = dict.fromkeys(emotion_need[e] for e in ss.emotions)
-    conds = [ss.activity, ss.companion] + ss.mood_sel + [ss.placement, ss.slot, ss.season]
-    st.markdown(f'<div class="card"><b>✨ AI 감정 분석 결과</b><br>현재 감정 {chip(ss.emotions)}<br>'
-                f'공간 욕구 {chip(needs)}<br>선택 조건 {chip(conds)}</div>', unsafe_allow_html=True)
-    st.markdown("**공간 요구 특성 (0~5점)**")
-    top = max(ss.weights.values())
-    req = {k: round(v / top * 5, 1) for k, v in sorted(ss.weights.items(), key=lambda x: -x[1])}
-    bars(req, 5, "점")
-    keys5 = list(req)[:5]
-    radar_card("공간 요구 특성 오각형", keys5, [req[k] for k in keys5])
-    for e in ss.emotions:
-        st.caption(ai_messages[e])
-    if ss.slot == "점심" or ss.season == "시험기간":
-        st.caption("⏱ 시간대·시기에 따른 혼잡도 보정이 적용됐어요.")
-    if st.button("추천 장소 보기 ›", type="primary"):
-        go("top3")
-    if st.button("📊 점수는 어떻게 나왔나요?"):
-        ss.prev = "analysis"
-        go("method")
+    with st.container(border=True):
+        chip = lambda xs: "".join(f'<span class="chip">{x}</span>' for x in xs)
+        needs = dict.fromkeys(emotion_need[e] for e in ss.emotions)
+        conds = [ss.activity, ss.companion] + ss.mood_sel + [ss.placement, ss.slot, ss.season]
+        st.markdown(f'<div class="card"><b>✨ AI 감정 분석 결과</b><br>현재 감정 {chip(ss.emotions)}<br>'
+                    f'공간 욕구 {chip(needs)}<br>선택 조건 {chip(conds)}</div>', unsafe_allow_html=True)
+        st.markdown("**공간 요구 특성 (0~5점)**")
+        top = max(ss.weights.values())
+        req = {k: round(v / top * 5, 1) for k, v in sorted(ss.weights.items(), key=lambda x: -x[1])}
+        bars(req, 5, "점")
+        keys5 = list(req)[:5]
+        radar_card("공간 요구 특성 오각형", keys5, [req[k] for k in keys5])
+        tip = " ".join(ai_messages[e].strip() for e in ss.emotions)
+        st.markdown(f'<div style="background:linear-gradient(135deg,#e3f6f3,#d3efec);border-radius:26px;padding:1rem 1.2rem;'
+                    f'font-weight:700;color:#1d3f55;margin:.8rem 0">💡 {tip}</div>', unsafe_allow_html=True)
+        if ss.slot == "점심" or ss.season == "시험기간":
+            st.caption("⏱ 시간대·시기에 따른 혼잡도 보정이 적용됐어요.")
+        if st.button("추천 장소 보기 ›", type="primary"):
+            go("top3")
+        if st.button("📊 점수는 어떻게 나왔나요?"):
+            ss.prev = "analysis"
+            go("method")
 
 elif page == "top3":
     nav("analysis")
     if ss.get("result") is None:
         go("home")
     mascot("여기 어때?<br>네 마음에 잘 맞을 것 같아!")
-    st.markdown("### 🏆 추천 공간 TOP 3")
-    for rank, (_, row) in enumerate(ss.result.iterrows(), 1):
-        st.markdown(place_card(row, rank), unsafe_allow_html=True)
-        if st.button("자세히 보기 ›", key=f"d{rank}"):
-            ss.selected = row["장소"]
-            go("detail")
-    top_row = ss.result.iloc[0]
-    keys5 = sorted(ss.weights, key=lambda k: -ss.weights[k])[:5]
-    top_w = max(ss.weights.values())
-    radar_card("나의 요구 vs 1위 장소", keys5, [round(ss.weights[k] / top_w * 5, 1) for k in keys5],
-               [top_row[k] for k in keys5], legend=True)
-    _, mid, _ = st.columns([1, 2, 1])
-    with mid:
-        st.markdown("**추천이 도움이 됐나요?**")
-        comment = st.text_area("의견", placeholder="추천 결과나 앱에 대한 의견을 자유롭게 남겨 주세요 (선택)",
-                               height=90, label_visibility="collapsed", key="fb_text")
-        f1, f2 = st.columns(2)
-        for col, label, val in ((f1, "👍 도움됐어요", "좋음"), (f2, "👎 아쉬워요", "아쉬움")):
-            if col.button(label, key="fb" + val):
-                save_feedback(val, comment)
-                st.success("의견 고마워요! 추천을 개선하는 데 쓸게요.")
-        if st.button("✉️ 의견만 보내기"):
-            if comment.strip():
-                save_feedback("의견", comment)
-                st.success("의견이 저장됐어요. 고마워요!")
-            else:
-                st.warning("의견을 먼저 입력해 주세요.")
-        if st.button("📊 점수는 어떻게 나왔나요?"):
-            ss.prev = "top3"
-            go("method")
-        if st.button("🗺️ 캠퍼스 지도로 보기", type="primary"):
-            ss.selected = None
-            go("map")
+    with st.container(border=True):
+        with st.container(border=True):
+            st.markdown("### 🏆 추천 공간 TOP 3")
+            for rank, (_, row) in enumerate(ss.result.iterrows(), 1):
+                st.markdown(place_card(row, rank), unsafe_allow_html=True)
+                if st.button("자세히 보기 ›", key=f"d{rank}"):
+                    ss.selected = row["장소"]
+                    go("detail")
+        top_row = ss.result.iloc[0]
+        keys5 = sorted(ss.weights, key=lambda k: -ss.weights[k])[:5]
+        top_w = max(ss.weights.values())
+        radar_card("나의 요구 vs 1위 장소", keys5, [round(ss.weights[k] / top_w * 5, 1) for k in keys5],
+                   [top_row[k] for k in keys5], legend=True)
+        _, mid, _ = st.columns([1, 2, 1])
+        with mid:
+            st.markdown("**추천이 도움이 됐나요?**")
+            comment = st.text_area("의견", placeholder="추천 결과나 앱에 대한 의견을 자유롭게 남겨 주세요 (선택)",
+                                   height=90, label_visibility="collapsed", key="fb_text")
+            f1, f2 = st.columns(2)
+            for col, label, val in ((f1, "👍 도움됐어요", "좋음"), (f2, "👎 아쉬워요", "아쉬움")):
+                if col.button(label, key="fb" + val):
+                    save_feedback(val, comment)
+                    st.success("의견 고마워요! 추천을 개선하는 데 쓸게요.")
+            if st.button("✉️ 의견만 보내기"):
+                if comment.strip():
+                    save_feedback("의견", comment)
+                    st.success("의견이 저장됐어요. 고마워요!")
+                else:
+                    st.warning("의견을 먼저 입력해 주세요.")
+            if st.button("📊 점수는 어떻게 나왔나요?"):
+                ss.prev = "top3"
+                go("method")
+            if st.button("🗺️ 캠퍼스 지도로 보기", type="primary"):
+                ss.selected = None
+                go("map")
 
 elif page == "map":
-    nav("top3" if ss.get("result") is not None else "home")
+    nav("top3" if ss.get("result") is not None else "home", "📍 캠퍼스 지도")
     mascot("지도로도 확인해볼까?")
-    st.markdown("**📍 캠퍼스 지도** (회색: 전체 장소 / 색깔 별: 추천 TOP 3)")
-    if ss.get("result") is None:
-        components.html(create_map(pd.DataFrame(columns=["장소", "적합도"]))._repr_html_(), height=440)
-    else:
-        components.html(create_map(ss.result)._repr_html_(), height=440)
-        top = ss.result.iloc[0]
-        st.markdown(place_card(top, 1), unsafe_allow_html=True)
-        if top["장소"] in locations:
-            lat, lon = locations[top["장소"]]
-            st.link_button("📍 이 장소로 가기 ›",
-                           f"https://www.google.com/maps/dir/?api=1&destination={lat},{lon}&travelmode=walking",
-                           type="primary")
+    with st.container(border=True):
+        with st.container(border=True):
+            st.markdown("**캠퍼스 지도** (회색: 전체 장소 / 색깔 별: 추천 TOP 3)")
+            if ss.get("result") is None:
+                components.html(create_map(pd.DataFrame(columns=["장소", "적합도"]))._repr_html_(), height=440)
+            else:
+                components.html(create_map(ss.result)._repr_html_(), height=440)
+                top = ss.result.iloc[0]
+                st.markdown(place_card(top, 1), unsafe_allow_html=True)
+                if top["장소"] in locations:
+                    lat, lon = locations[top["장소"]]
+                    st.link_button("📍 이 장소로 가기 ›",
+                                   f"https://www.google.com/maps/dir/?api=1&destination={lat},{lon}&travelmode=walking",
+                                   type="primary")
 
 elif page == "detail":
     nav("top3")
