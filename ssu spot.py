@@ -305,7 +305,7 @@ BASE = os.path.dirname(os.path.abspath(__file__))
 
 # ★ 슝슝이 크기 설정: 캐릭터 쪽 숫자가 클수록 커져요
 MASCOT_COLS = [2, 1]   # 일반 화면 [말풍선, 캐릭터]
-MASCOT_W = 170       # 슝슝이 크기(px) - 숫자를 키우면 커져요
+MASCOT_W = 300       # 슝슝이 크기(px) - 숫자를 키우면 커져요
 HOME_COLS = [3, 3]     # 시작 화면 [캐릭터, 말풍선]
 
 
@@ -342,9 +342,9 @@ def mascot(msg, home=False):
                 st.markdown('<div class="mascot">🐴</div>', unsafe_allow_html=True)
         right.markdown(f'<div class="bubble tl" style="margin-top:40px">{msg}</div>', unsafe_allow_html=True)
         return
-    img = f'<img src="{img_uri(p)}" style="width:{MASCOT_W}px;display:block;margin-bottom:-40px">' if p else "🐴"
+    img = f'<img src="{img_uri(p)}" style="width:{MASCOT_W}px;display:block;margin:-30px 0 -95px 0">' if p else "🐴"
     st.markdown(f'<div style="display:flex;align-items:flex-end;justify-content:space-between;gap:10px;position:relative;z-index:0">'
-                f'<div class="bubble tr" style="flex:1;margin-bottom:34px">{msg}</div>{img}</div>',
+                f'<div class="bubble tr" style="flex:1;margin-bottom:75px">{msg}</div>{img}</div>',
                 unsafe_allow_html=True)
 
 
@@ -453,7 +453,7 @@ def note_html(name):
 def place_card(row, rank, vertical=False):
     name, p = row["장소"], find_img(row["장소"])
     img = f'<img src="{img_uri(p)}">' if p else '<div class="noimg">🏞️</div>'
-    return (f'<div class="pcard{" v" if vertical else ""}"><div class="pimg">{img}<span class="badge">{rank}위</span></div>'
+    return (f'<div class="pcard{" v" if vertical else ""}"><div class="pimg">{img}<span class="badge b{rank}">{rank}위</span></div>'
             f'<div class="pinfo"><b>{name}</b><div class="pscore">{row["적합도"]}점</div>'
             f'{tags_html(row)}{note_html(name)}</div><div class="chev">›</div></div>')
 
@@ -598,6 +598,9 @@ h3,h2{color:#1d3f55;font-weight:800}
 [data-testid="stImage"] img{border-radius:20px}
 .st-key-maincard{background:#fff;border-radius:30px;padding:1.4rem 1.3rem 1.2rem;box-shadow:0 8px 26px #1b9a9724;position:relative;z-index:1}
 .st-key-maincard [data-testid="stVerticalBlockBorderWrapper"]{box-shadow:none!important;background:transparent!important;border:none!important;padding:.2rem 0!important;z-index:auto!important}
+.badge.b1{background:linear-gradient(135deg,#ffe27a,#f5b82e);color:#6b4a00}
+.badge.b2{background:linear-gradient(135deg,#f1f3f5,#b8c0c8);color:#444c55}
+.badge.b3{background:linear-gradient(135deg,#e8b48a,#b86f3a);color:#fff}
 .card{box-shadow:none;background:#f3fbf9;border:none}
 </style>""", unsafe_allow_html=True)
 
