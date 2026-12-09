@@ -561,6 +561,36 @@ st.markdown(f"<style>.block-container{{max-width:{1100 if ss.page in ('top3', 'm
             unsafe_allow_html=True)
 
 
+
+if ss.page != "home":  # 디자인 업그레이드 (시작 화면은 그대로)
+    st.markdown("""<style>
+.stApp{background:radial-gradient(circle 300px at 95% 8%,#bfeee6 0,transparent 70%),radial-gradient(circle 280px at 0% 40%,#cdeefa 0,transparent 70%),linear-gradient(180deg,#dff4fb 0,#e6f8f3 300px,#eafaf5 100%)!important;}
+.block-container{padding-top:1.2rem!important}
+.bubble{border-radius:26px;padding:1.1rem 1.2rem;box-shadow:0 6px 18px #1b9a9722;color:#1d3f55;font-weight:700;border:1px solid #e3f4f1}
+.card,.pcard{border:1px solid #e3f4f1;box-shadow:0 8px 22px #1b9a9720;border-radius:24px}
+.card{background:#fffffff2;padding:1.1rem 1.3rem}
+.pcard{padding:12px;margin:.8rem 0;transition:transform .15s}
+.pcard:hover{transform:translateY(-2px)}
+.pimg img,.noimg{height:112px;border-radius:16px}
+.badge{background:#fff;box-shadow:0 2px 6px #0002;color:#1d3f55}
+.pscore{color:#1b9a8f;font-size:1.9rem}
+.tag{background:#e3f6f3;color:#1b7f7a;font-weight:600;padding:2px 10px}
+.chip{background:#e3f6f3;color:#157b79}
+.chev{background:#fff;border:1px solid #cfe9e5;color:#1b9a8f}
+.bar-bg{background:#e3f1ef;height:11px}
+.bar-fg{background:linear-gradient(90deg,#7fd8cd,#1b9a8f);height:11px}
+.bar-label{font-weight:600;color:#33566a}
+.bar-val{color:#1b9a8f;font-weight:800}
+.stButton>button,[data-testid="stButton"]>button{background:linear-gradient(180deg,#fff,#eaf8f6)!important;border:1px solid #cdeae6!important;box-shadow:0 3px 8px #1b9a9714;color:#1d4a63!important;min-height:3.1rem}
+.stButton>button[kind="primary"],.stButton button[data-testid="stBaseButton-primary"],[data-testid="stBaseButton-primary"]{background:linear-gradient(180deg,#27a79f,#157f7c)!important;color:#fff!important;border:none!important;box-shadow:0 6px 16px #157f7c55}
+.stTextArea textarea,.stTextInput input{border-radius:20px!important;border:1px solid #cdeae6!important;background:#f3fbf9!important}
+[data-testid="stVerticalBlockBorderWrapper"]{border:1px solid #e3f4f1!important;border-radius:26px}
+.qhead{color:#1d3f55;font-size:1.05rem}
+h3,h2{color:#1d3f55;font-weight:800}
+[data-testid="stExpander"]{border-radius:20px;background:#fffffff0;border:1px solid #e3f4f1}
+[data-testid="stImage"] img{border-radius:20px}
+</style>""", unsafe_allow_html=True)
+
 # ───────────── 화면들 ─────────────
 page = ss.page
 
