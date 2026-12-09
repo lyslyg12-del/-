@@ -624,11 +624,12 @@ h3,h2{color:#1d3f55;font-weight:800}
 .stepbar i{flex:1;height:8px;border-radius:8px;background:#d9efec}
 .stepbar i.on{background:linear-gradient(90deg,#7fd8cd,#1b9a8f)}
 
-.phone{aspect-ratio:auto!important;display:flex!important;flex-direction:column;justify-content:space-between;min-height:430px;padding:2rem 1.3rem 1.2rem!important}
-.phone-row{display:flex;align-items:flex-end;gap:8px}
-.phone-mascot,.phone-mascot-emoji{position:static!important;width:50%!important;flex:none}
+.phone{aspect-ratio:3/4.7!important;display:block!important;padding:1.8rem 1.3rem!important}
+.phone-row{display:contents}
+.phone-title{font-size:clamp(1.35rem,6.2vw,1.9rem)!important;line-height:1.25!important}
+.phone-mascot,.phone-mascot-emoji{position:absolute!important;left:3%;bottom:5%;width:42%!important}
 .phone-mascot-emoji{font-size:5rem!important;width:auto!important}
-.phone-bubble{position:static!important;max-width:none!important;flex:1;min-width:0;margin-bottom:2.2rem}
+.phone-bubble{position:absolute!important;right:5%;top:55%;max-width:46%!important;margin:0;padding:.7rem .9rem!important}
 [data-testid="stButton"]{display:block!important;width:100%!important}
 [data-testid="stButton"]>button,.stButton>button{width:100%!important;white-space:normal!important;line-height:1.25}
 [data-testid="stButton"]>button p,.stButton>button p{white-space:normal!important;overflow:visible!important;text-overflow:clip!important}
