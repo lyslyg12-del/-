@@ -14,7 +14,7 @@ import folium
 import streamlit as st
 import streamlit.components.v1 as components
 
-st.set_page_config(page_title="오늘 어디 가지? : SSU SPOT", page_icon="🐴", layout="wide")
+st.set_page_config(page_title="오늘 어디 가지? : SSU SPOT", page_icon="📍", layout="wide")
 
 # ───────────── 데이터 (기존 코드 그대로) ─────────────
 columns = ["조용함", "사람없음", "개방감", "자연", "휴식성", "교류성", "공부",
@@ -305,7 +305,7 @@ BASE = os.path.dirname(os.path.abspath(__file__))
 
 # ★ 슝슝이 크기 설정: 캐릭터 쪽 숫자가 클수록 커져요
 MASCOT_COLS = [2, 1]   # 일반 화면 [말풍선, 캐릭터]
-MASCOT_W = 300       # 슝슝이 크기(px) - 숫자를 키우면 커져요
+MASCOT_W = 240       # 슝슝이 크기(px) - 숫자를 키우면 커져요
 HOME_COLS = [3, 3]     # 시작 화면 [캐릭터, 말풍선]
 
 
@@ -342,9 +342,9 @@ def mascot(msg, home=False):
                 st.markdown('<div class="mascot">🐴</div>', unsafe_allow_html=True)
         right.markdown(f'<div class="bubble tl" style="margin-top:40px">{msg}</div>', unsafe_allow_html=True)
         return
-    img = f'<img src="{img_uri(p)}" style="width:{MASCOT_W}px;display:block;margin:-30px 0 -95px 0">' if p else "🐴"
+    img = f'<img src="{img_uri(p)}" style="width:min({MASCOT_W}px,42vw);flex:none;display:block;margin:-20px 0 -80px 0">' if p else "🐴"
     st.markdown(f'<div style="display:flex;align-items:flex-end;justify-content:space-between;gap:10px;position:relative;z-index:0">'
-                f'<div class="bubble tr" style="flex:1;margin-bottom:75px">{msg}</div>{img}</div>',
+                f'<div class="bubble tr" style="flex:1;min-width:0;margin-bottom:70px;word-break:keep-all">{msg}</div>{img}</div>',
                 unsafe_allow_html=True)
 
 
@@ -427,14 +427,19 @@ def pick_grid(no, label, options, key, multi=False, cols=2, maxn=None, note=""):
                     st.rerun()
 
 
+TITLES = {"mood": "기분 선택", "choice": "조건 선택", "analysis": "분석 결과", "top3": "추천 TOP 3",
+          "map": "📍 캠퍼스 지도", "detail": "상세 정보", "favs": "⭐ 즐겨찾기", "place": "장소 정보", "method": "점수 안내"}
+
+
 def nav(back, title=""):
-    c1, mid, c3 = st.columns([1, 4, 1])
-    if title:
-        mid.markdown(f'<div style="text-align:center;font-weight:800;font-size:1.25rem;color:#1d3f55;padding-top:.5rem">{title}</div>', unsafe_allow_html=True)
-    if c1.button("‹", key="back_" + ss.page):
-        go(back)
-    if c3.button("🏠", key="home_" + ss.page):
-        go("home")
+    title = title or TITLES.get(ss.page, "")
+    with st.container(key="topbar"):
+        c1, mid, c3 = st.columns([1, 4, 1])
+        if c1.button("‹", key="back_" + ss.page):
+            go(back)
+        mid.markdown(f'<div class="toptitle">{title}</div>', unsafe_allow_html=True)
+        if c3.button("🏠", key="home_" + ss.page):
+            go("home")
 
 
 def get_tags(row):
@@ -564,8 +569,7 @@ if False:  # 기존 캠퍼스 배경 사진 제거
                 unsafe_allow_html=True)
 
 
-st.markdown(f"<style>.block-container{{max-width:{1100 if ss.page in ('top3', 'map', 'detail', 'place') else 760}px;}}</style>",
-            unsafe_allow_html=True)
+st.markdown("<style>.block-container{max-width:480px!important;padding:1rem 1rem 6.5rem!important}</style>", unsafe_allow_html=True)
 
 
 
@@ -601,6 +605,24 @@ h3,h2{color:#1d3f55;font-weight:800}
 .badge.b1{background:linear-gradient(135deg,#ffe27a,#f5b82e);color:#6b4a00}
 .badge.b2{background:linear-gradient(135deg,#f1f3f5,#b8c0c8);color:#444c55}
 .badge.b3{background:linear-gradient(135deg,#e8b48a,#b86f3a);color:#fff}
+
+[data-testid="stHorizontalBlock"]{flex-wrap:nowrap!important;gap:.5rem!important}
+[data-testid="stHorizontalBlock"]>[data-testid="stColumn"],[data-testid="stColumn"]{min-width:0!important;flex:1 1 0!important;width:auto!important}
+.stButton>button{padding:.5rem .3rem!important;font-size:.88rem!important;word-break:keep-all}
+.bubble{word-break:keep-all;font-size:.95rem}
+.st-key-topbar{background:#fff;border-radius:999px;padding:.25rem .5rem;box-shadow:0 4px 14px #1b9a9720;margin-bottom:.8rem}
+.st-key-topbar .stButton>button{min-height:2.4rem;border-radius:50%;padding:0!important;max-width:44px}
+.toptitle{text-align:center;font-weight:800;font-size:1.05rem;color:#1d3f55;padding-top:.45rem}
+.st-key-tabbar{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(480px,100%);background:#fff;z-index:999;
+  padding:.5rem .8rem .7rem;border-radius:26px 26px 0 0;box-shadow:0 -6px 20px #1b9a9724}
+.st-key-tabbar .stButton>button{min-height:3rem;border-radius:18px;max-width:none}
+.phone-top{position:relative;z-index:2;word-break:keep-all}
+.phone-title{font-size:clamp(1.5rem,7vw,2.1rem)!important}
+.phone-top .sub{font-size:clamp(.85rem,3.6vw,1rem)}
+.phone-bubble{word-break:keep-all;font-size:clamp(.8rem,3.4vw,1rem)!important;z-index:2}
+.stepbar{display:flex;gap:6px;margin:.2rem 0 .8rem}
+.stepbar i{flex:1;height:8px;border-radius:8px;background:#d9efec}
+.stepbar i.on{background:linear-gradient(90deg,#7fd8cd,#1b9a8f)}
 .card{box-shadow:none;background:#f3fbf9;border:none}
 </style>""", unsafe_allow_html=True)
 
@@ -664,6 +686,7 @@ elif page == "mood":
                     st.warning("기분을 파악하지 못했어요. 기분을 고르거나 조금 더 적어 주세요.")
                 else:
                     ss.emotions = result[:2]
+                    ss.step = 0
                     go("choice")
 
 elif page == "choice":
@@ -673,16 +696,29 @@ elif page == "choice":
         ss.setdefault("activity", "공부"); ss.setdefault("companion", "혼자")
         ss.setdefault("mood_sel", ["조용한"]); ss.setdefault("placement", "상관없음")
         ss.setdefault("slot", "점심"); ss.setdefault("season", "평소")
-        pick_grid("1", "무엇을 하고 싶나요?", list(activities), "activity", cols=2)
-        pick_grid("2", "누구와 함께인가요?", list(companions), "companion", cols=3)
-        pick_grid("3", "어떤 분위기가 좋나요?", list(moods), "mood_sel", multi=True, cols=2,
-                  maxn=2, note="(최대 2개)")
-        pick_grid("4", "실내·야외", placements, "placement", cols=3)
-        pick_grid("5", "언제 가나요?", slots, "slot", cols=3)
-        pick_grid("6", "시기", seasons, "season", cols=2)
-        if st.button("분석하기 ›", type="primary"):
+        qs = [("1", "무엇을 하고 싶나요?", list(activities), "activity", False, 2, None, ""),
+              ("2", "누구와 함께인가요?", list(companions), "companion", False, 3, None, ""),
+              ("3", "어떤 분위기가 좋나요?", list(moods), "mood_sel", True, 2, 2, "(최대 2개)"),
+              ("4", "실내·야외", placements, "placement", False, 3, None, ""),
+              ("5", "언제 가나요?", slots, "slot", False, 3, None, ""),
+              ("6", "시기", seasons, "season", False, 2, None, "")]
+        ss.setdefault("step", 0)
+        step = ss.step
+        st.markdown('<div class="stepbar">' + "".join(f'<i class="{"on" if i <= step else ""}"></i>' for i in range(len(qs))) + '</div>',
+                    unsafe_allow_html=True)
+        no, label, opts, key, multi, cols_n, maxn, note = qs[step]
+        pick_grid(no, label, opts, key, multi=multi, cols=cols_n, maxn=maxn, note=note)
+        c1, c2 = st.columns(2)
+        if step > 0 and c1.button("‹ 이전", key="prev_step"):
+            ss.step -= 1
+            st.rerun()
+        last = step == len(qs) - 1
+        if c2.button("분석하기 ›" if last else "다음 ›", key="next_step", type="primary"):
             if not ss.mood_sel:
                 st.warning("분위기를 1개 이상 골라 주세요.")
+            elif not last:
+                ss.step += 1
+                st.rerun()
             else:
                 ss.result, ss.weights = recommend(ss.emotions, ss.activity, ss.companion,
                                                   ss.mood_sel, ss.placement, ss.slot, ss.season)
@@ -882,5 +918,17 @@ if admin_code and st.query_params.get("admin") == admin_code:
         st.download_button("CSV 다운로드", fb.to_csv(index=False).encode("utf-8-sig"), "feedback.csv")
     else:
         st.info("아직 저장된 피드백이 없어요.")
+
+if ss.page != "home":
+    with st.container(key="tabbar"):
+        t1, t2, t3 = st.columns(3)
+        if t1.button("🏠 홈", key="tab_home"):
+            go("home")
+        if t2.button("🗺️ 지도", key="tab_map", type="primary" if ss.page == "map" else "secondary"):
+            ss.selected = None
+            ss.setdefault("result", None)
+            go("map")
+        if t3.button("⭐ 즐겨찾기", key="tab_favs", type="primary" if ss.page in ("favs", "place") else "secondary"):
+            go("favs")
 
 st.caption("※ 점수와 시간대·시기 보정값은 팀 예시 기준이며, 실시간 혼잡도는 반영하지 않습니다.")
