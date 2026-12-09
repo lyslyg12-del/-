@@ -637,6 +637,12 @@ h3,h2{color:#1d3f55;font-weight:800}
 .card{box-shadow:none;background:#f3fbf9;border:none}
 </style>""", unsafe_allow_html=True)
 
+if ss.page == "home":  # 시작 화면 버튼도 같은 그라데이션
+    st.markdown("""<style>
+.stButton>button,[data-testid="stButton"]>button{background:linear-gradient(180deg,#fff,#eaf8f6)!important;border:1px solid #cdeae6!important;box-shadow:0 3px 8px #1b9a9714;color:#1d4a63!important;min-height:3.1rem;border-radius:999px}
+.stButton>button[kind="primary"],.stButton button[data-testid="stBaseButton-primary"],[data-testid="stBaseButton-primary"]{background:linear-gradient(180deg,#27a79f,#157f7c)!important;color:#fff!important;border:none!important;box-shadow:0 6px 16px #157f7c55}
+</style>""", unsafe_allow_html=True)
+
 # ───────────── 화면들 ─────────────
 page = ss.page
 
