@@ -342,9 +342,9 @@ def mascot(msg, home=False):
                 st.markdown('<div class="mascot">🐴</div>', unsafe_allow_html=True)
         right.markdown(f'<div class="bubble tl" style="margin-top:40px">{msg}</div>', unsafe_allow_html=True)
         return
-    img = f'<img src="{img_uri(p)}" style="width:min({MASCOT_W}px,42vw);flex:none;display:block;margin:-20px 0 -80px 0">' if p else "🐴"
+    img = f'<img src="{img_uri(p)}" style="width:min({MASCOT_W}px,44vw);flex:none;display:block;margin:-6px 0 -26px 0">' if p else "🐴"
     st.markdown(f'<div style="display:flex;align-items:flex-end;justify-content:space-between;gap:10px;position:relative;z-index:0">'
-                f'<div class="bubble tr" style="flex:1;min-width:0;margin-bottom:70px;word-break:keep-all">{msg}</div>{img}</div>',
+                f'<div class="bubble tr" style="flex:1;min-width:0;margin-bottom:34px;word-break:keep-all">{msg}</div>{img}</div>',
                 unsafe_allow_html=True)
 
 
@@ -404,7 +404,7 @@ ICONS = {
 def pick_grid(no, label, options, key, multi=False, cols=2, maxn=None, note=""):
     """흰 카드 안에 선택지 버튼을 그리드로 배치. 선택된 항목은 강조 색"""
     ss.setdefault(key, [] if multi else None)
-    with st.container(border=True):
+    with st.container():
         st.markdown(f'<div class="qhead">{no} {label}{f"<small>{note}</small>" if note else ""}</div>',
                     unsafe_allow_html=True)
         opts = list(options)
@@ -623,6 +623,16 @@ h3,h2{color:#1d3f55;font-weight:800}
 .stepbar{display:flex;gap:6px;margin:.2rem 0 .8rem}
 .stepbar i{flex:1;height:8px;border-radius:8px;background:#d9efec}
 .stepbar i.on{background:linear-gradient(90deg,#7fd8cd,#1b9a8f)}
+
+.phone{aspect-ratio:auto!important;display:flex!important;flex-direction:column;justify-content:space-between;min-height:430px;padding:2rem 1.3rem 1.2rem!important}
+.phone-row{display:flex;align-items:flex-end;gap:8px}
+.phone-mascot,.phone-mascot-emoji{position:static!important;width:50%!important;flex:none}
+.phone-mascot-emoji{font-size:5rem!important;width:auto!important}
+.phone-bubble{position:static!important;max-width:none!important;flex:1;min-width:0;margin-bottom:2.2rem}
+[data-testid="stButton"]{display:block!important;width:100%!important}
+[data-testid="stButton"]>button,.stButton>button{width:100%!important;white-space:normal!important;line-height:1.25}
+[data-testid="stButton"]>button p,.stButton>button p{white-space:normal!important;overflow:visible!important;text-overflow:clip!important}
+.st-key-topbar [data-testid="stButton"]>button{width:40px!important;height:40px;min-height:40px!important;padding:0!important}
 .card{box-shadow:none;background:#f3fbf9;border:none}
 </style>""", unsafe_allow_html=True)
 
@@ -639,8 +649,7 @@ if page == "home":
         '<div class="phone-top"><div class="sub">숭실대학교</div>'
         '<div class="phone-title">오늘 어디 가지? : SSU SPOT</div>'
         '<div class="sub">슝슝이와 함께하는<br>숭실대 공간 추천 서비스!</div></div>'
-        '<div class="phone-bubble">안녕!<br>오늘은 어떤 공간이 필요해?</div>'
-        f'{mascot_html}</div>',
+        f'<div class="phone-row">{mascot_html}<div class="phone-bubble">안녕!<br>오늘은 어떤 공간이 필요해?</div></div></div>',
         unsafe_allow_html=True)
     b1, b2 = st.columns(2)
     with b1:
@@ -659,13 +668,13 @@ elif page == "mood":
     nav("home")
     mascot("오늘 무슨 일 있었어?<br>편하게 이야기해 줘!")
     with st.container(key="maincard"):
-        with st.container(border=True):
+        with st.container():
             st.markdown("**지금의 기분을 선택하거나, 직접 입력해 주세요!** (최대 2개)")
             ss.setdefault("pick", [])
             cols = st.columns(4)
             for i, e in enumerate(emotions):
                 on = e in ss.pick
-                if cols[i % 4].button(f"{e} {emoji[e]}", key="em" + e, type="primary" if on else "secondary"):
+                if cols[i % 2].button(f"{e} {emoji[e]}", key="em" + e, type="primary" if on else "secondary"):
                     if on:
                         ss.pick.remove(e)
                     elif len(ss.pick) < 2:
@@ -756,7 +765,7 @@ elif page == "top3":
         go("home")
     mascot("여기 어때?<br>네 마음에 잘 맞을 것 같아!")
     with st.container(key="maincard"):
-        with st.container(border=True):
+        with st.container():
             st.markdown("### 🏆 추천 공간 TOP 3")
             for rank, (_, row) in enumerate(ss.result.iterrows(), 1):
                 st.markdown(place_card(row, rank), unsafe_allow_html=True)
@@ -768,7 +777,7 @@ elif page == "top3":
         top_w = max(ss.weights.values())
         radar_card("나의 요구 vs 1위 장소", keys5, [round(ss.weights[k] / top_w * 5, 1) for k in keys5],
                    [top_row[k] for k in keys5], legend=True)
-        _, mid, _ = st.columns([1, 2, 1])
+        mid = st.container()
         with mid:
             st.markdown("**추천이 도움이 됐나요?**")
             comment = st.text_area("의견", placeholder="추천 결과나 앱에 대한 의견을 자유롭게 남겨 주세요 (선택)",
@@ -795,7 +804,7 @@ elif page == "map":
     nav("top3" if ss.get("result") is not None else "home", "📍 캠퍼스 지도")
     mascot("지도로도 확인해볼까?")
     with st.container(key="maincard"):
-        with st.container(border=True):
+        with st.container():
             st.markdown("**캠퍼스 지도** (회색: 전체 장소 / 색깔 별: 추천 TOP 3)")
             if ss.get("result") is None:
                 components.html(create_map(pd.DataFrame(columns=["장소", "적합도"]))._repr_html_(), height=440)
@@ -815,7 +824,7 @@ elif page == "detail":
         go("home")
     row = ss.result[ss.result["장소"] == ss.selected].iloc[0]
     name = row["장소"]
-    L, R = st.columns(2)
+    L = R = st.container()
     with L:
         if find_img(name):
             st.image(find_img(name), use_container_width=True)
@@ -826,9 +835,9 @@ elif page == "detail":
         bars(dict(list(get_contributions(row, ss.weights).items())[:5]), 30, "점")
         reasons = ", ".join(get_reasons(row, ss.weights)) or "선택 조건을 종합해서 골랐어요"
         mp = find_img("mascot_detail") or find_img("mascot")
-        face = f'<img src="{img_uri(mp)}" style="width:180px;flex:none">' if mp else "🐴"
+        face = f'<img src="{img_uri(mp)}" style="width:min(120px,32vw);flex:none">' if mp else "🐴"
         st.markdown(f'<div class="card" style="display:flex;gap:12px;align-items:center;background:#dff3ef">'
-                    f'{face}<div><b>슝슝이의 한마디!</b><br>{reasons} 지금 기분에 딱이에요! 💗</div></div>',
+                    f'{face}<div style="min-width:0;flex:1;word-break:keep-all"><b>슝슝이의 한마디!</b><br>{reasons} 지금 기분에 딱이에요! 💗</div></div>',
                     unsafe_allow_html=True)
     place_extras(name)
     if name in locations:
@@ -845,7 +854,7 @@ elif page == "favs":
             go("mood")
     else:
         st.caption("이 주소를 북마크하면 즐겨찾기가 유지돼요.")
-        cols = st.columns(2)
+        cols = [st.container(), st.container()]
         for i, name in enumerate(favs):
             with cols[i % 2]:
                 st.markdown(mini_card(name), unsafe_allow_html=True)
@@ -857,7 +866,7 @@ elif page == "place":
     nav("favs")
     name = ss.selected
     row = next(x for x in places if x["장소"] == name)
-    L, R = st.columns(2)
+    L = R = st.container()
     with L:
         if find_img(name):
             st.image(find_img(name), use_container_width=True)
