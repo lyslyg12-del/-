@@ -591,12 +591,13 @@ if ss.page != "home":  # 디자인 업그레이드 (시작 화면은 그대로)
 .stButton>button,[data-testid="stButton"]>button{background:linear-gradient(180deg,#fff,#eaf8f6)!important;border:1px solid #cdeae6!important;box-shadow:0 3px 8px #1b9a9714;color:#1d4a63!important;min-height:3.1rem}
 .stButton>button[kind="primary"],.stButton button[data-testid="stBaseButton-primary"],[data-testid="stBaseButton-primary"]{background:linear-gradient(180deg,#27a79f,#157f7c)!important;color:#fff!important;border:none!important;box-shadow:0 6px 16px #157f7c55}
 .stTextArea textarea,.stTextInput input{border-radius:20px!important;border:1px solid #cdeae6!important;background:#f3fbf9!important}
-[data-testid="stVerticalBlockBorderWrapper"]{border:1px solid #e3f4f1!important;border-radius:26px;position:relative;z-index:1;background:#fff!important}
+[data-testid="stVerticalBlockBorderWrapper"]{border:1px solid #e3f4f1!important;border-radius:26px}
 .qhead{color:#1d3f55;font-size:1.05rem}
 h3,h2{color:#1d3f55;font-weight:800}
 [data-testid="stExpander"]{border-radius:20px;background:#fffffff0;border:1px solid #e3f4f1}
 [data-testid="stImage"] img{border-radius:20px}
-[data-testid="stVerticalBlockBorderWrapper"] [data-testid="stVerticalBlockBorderWrapper"]{box-shadow:none!important;background:transparent!important;border:none!important;padding:.2rem 0!important}
+.st-key-maincard{background:#fff;border-radius:30px;padding:1.4rem 1.3rem 1.2rem;box-shadow:0 8px 26px #1b9a9724;position:relative;z-index:1}
+.st-key-maincard [data-testid="stVerticalBlockBorderWrapper"]{box-shadow:none!important;background:transparent!important;border:none!important;padding:.2rem 0!important;z-index:auto!important}
 .card{box-shadow:none;background:#f3fbf9;border:none}
 </style>""", unsafe_allow_html=True)
 
@@ -632,7 +633,7 @@ if page == "home":
 elif page == "mood":
     nav("home")
     mascot("오늘 무슨 일 있었어?<br>편하게 이야기해 줘!")
-    with st.container(border=True):
+    with st.container(key="maincard"):
         with st.container(border=True):
             st.markdown("**지금의 기분을 선택하거나, 직접 입력해 주세요!** (최대 2개)")
             ss.setdefault("pick", [])
@@ -665,7 +666,7 @@ elif page == "mood":
 elif page == "choice":
     nav("mood")
     mascot("거의 다 왔어! 조금만 더 알려줘!")
-    with st.container(border=True):
+    with st.container(key="maincard"):
         ss.setdefault("activity", "공부"); ss.setdefault("companion", "혼자")
         ss.setdefault("mood_sel", ["조용한"]); ss.setdefault("placement", "상관없음")
         ss.setdefault("slot", "점심"); ss.setdefault("season", "평소")
@@ -687,7 +688,7 @@ elif page == "choice":
 elif page == "analysis":
     nav("choice")
     mascot("음! 네가 말한 걸 바탕으로 이렇게 분석했어!")
-    with st.container(border=True):
+    with st.container(key="maincard"):
         chip = lambda xs: "".join(f'<span class="chip">{x}</span>' for x in xs)
         needs = dict.fromkeys(emotion_need[e] for e in ss.emotions)
         conds = [ss.activity, ss.companion] + ss.mood_sel + [ss.placement, ss.slot, ss.season]
@@ -715,7 +716,7 @@ elif page == "top3":
     if ss.get("result") is None:
         go("home")
     mascot("여기 어때?<br>네 마음에 잘 맞을 것 같아!")
-    with st.container(border=True):
+    with st.container(key="maincard"):
         with st.container(border=True):
             st.markdown("### 🏆 추천 공간 TOP 3")
             for rank, (_, row) in enumerate(ss.result.iterrows(), 1):
@@ -754,7 +755,7 @@ elif page == "top3":
 elif page == "map":
     nav("top3" if ss.get("result") is not None else "home", "📍 캠퍼스 지도")
     mascot("지도로도 확인해볼까?")
-    with st.container(border=True):
+    with st.container(key="maincard"):
         with st.container(border=True):
             st.markdown("**캠퍼스 지도** (회색: 전체 장소 / 색깔 별: 추천 TOP 3)")
             if ss.get("result") is None:
